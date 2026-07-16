@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Lina Photography | Premium Portfolio</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+
+    <style>
+        :root { --bg-color: #0a0a0a; --text-light: #f5f5f5; --accent: #d4af37; --glass-bg: rgba(255, 255, 255, 0.05); --glass-border: rgba(255, 255, 255, 0.1); }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; scroll-padding-top: 100px; }
+        body { font-family: 'Poppins', sans-serif; background-color: var(--bg-color); color: var(--text-light); overflow-x: hidden; width: 100%; }
+        h1, h2, h3, .logo { font-family: 'Cinzel', serif; }
+        
+        /* Navbar */
+        nav { position: fixed; top: 0; width: 100%; padding: 20px 50px; display: flex; justify-content: space-between; align-items: center; background: rgba(10, 10, 10, 0.8); backdrop-filter: blur(10px); z-index: 1000; border-bottom: 1px solid var(--glass-border); }
+        .logo { font-size: 24px; font-weight: 600; color: var(--accent); letter-spacing: 2px; }
+        .nav-links a { color: var(--text-light); text-decoration: none; margin-left: 30px; transition: color 0.3s; font-size: 14px; text-transform: uppercase; letter-spacing: 1px; }
+        .nav-links a:hover { color: var(--accent); }
+
+        /* Hero Banner */
+        #hero { height: 450px; width: 100%; padding-top: 60px; background-size: cover; background-position: center; display: flex; align-items: center; justify-content: center; position: relative; transition: background-image 0.5s ease-in-out; }
+        .hero-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(to bottom, rgba(0,0,0,0.3), rgba(10,10,10,1)); }
+        .hero-content { position: relative; z-index: 1; text-align: center; width: 90%; max-width: 800px; }
+        .hero-content h1 { font-size: 4rem; margin-bottom: 10px; letter-spacing: 4px; }
+        .btn { padding: 12px 30px; background: transparent; border: 1px solid var(--accent); color: var(--accent); font-family: 'Poppins'; text-transform: uppercase; cursor: pointer; transition: all 0.3s; text-decoration: none; display: inline-block; margin-bottom: 25px; text-align: center;}
+        .btn:hover { background: var(--accent); color: var(--bg-color); }
+
+        .hero-socials { display: flex; justify-content: center; gap: 20px; }
+        .hero-socials a { color: var(--text-light); font-size: 1.5rem; transition: color 0.3s, transform 0.3s; text-decoration: none; }
+        .hero-socials a:hover { color: var(--accent); transform: translateY(-3px); }
+
+        /* Sections */
+        section { padding: 60px 50px; max-width: 1200px; margin: 0 auto; width: 100%; }
+        .section-title { text-align: center; font-size: 2.5rem; margin-bottom: 10px; color: var(--accent); }
+        .section-subtitle { text-align: center; font-size: 1rem; color: var(--text-light); opacity: 0.8; margin-bottom: 30px; text-transform: uppercase; letter-spacing: 1px; }
+
+        /* Event Grid */
+        .event-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+        .event-card { background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 10px; padding: 12px; backdrop-filter: blur(10px); transition: transform 0.3s, box-shadow 0.3s; cursor: pointer; text-align: center; }
+        .event-card:hover { transform: translateY(-5px); box-shadow: 0 8px 25px rgba(212, 175, 55, 0.15); }
+        
+        /* NEW: Auto Scrolling Image Slider for Events */
+        .slider-container { width: 100%; height: 320px; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; border-radius: 8px; margin-bottom: 12px; scrollbar-width: none; }
+        .slider-container::-webkit-scrollbar { display: none; }
+        .slider-img { flex: 0 0 100%; width: 100%; height: 100%; object-fit: cover; scroll-snap-align: start; }
+
+        .event-title { font-size: 1rem; margin-bottom: 5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .event-price { color: var(--accent); font-weight: bold; font-size: 0.9rem; margin-bottom: 5px;}
+
+        /* Package Grid */
+        .package-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 30px; }
+        .package-card { background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 20px; overflow: hidden; backdrop-filter: blur(10px); transition: transform 0.4s, box-shadow 0.4s; text-align: center; display: flex; flex-direction: column;}
+        .package-media { width: 100%; height: 450px; object-fit: cover; border-bottom: 3px solid var(--accent); background: #000; }
+        .package-info { padding: 25px; }
+        .package-title { font-size: 1.8rem; margin-bottom: 15px; font-family: 'Cinzel', serif; letter-spacing: 1px; }
+        .package-price { font-size: 1.5rem; color: var(--accent); margin-bottom: 20px; font-weight: 600; }
+        .btn-large { padding: 15px 40px; font-size: 1.1rem; width: 100%; }
+
+        /* Master Feature: Modal Gallery for Events */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 2000; overflow-y: auto; backdrop-filter: blur(5px); padding: 50px 20px; }
+        .modal-content { background: var(--bg-color); max-width: 900px; margin: 0 auto; border-radius: 15px; border: 1px solid var(--accent); padding: 30px; position: relative; }
+        .close-modal { position: absolute; top: 15px; right: 20px; font-size: 30px; color: var(--accent); cursor: pointer; background: none; border: none; }
+        .modal-title { font-size: 2rem; color: var(--accent); margin-bottom: 5px; font-family: 'Cinzel', serif; }
+        .modal-price { font-size: 1.2rem; margin-bottom: 20px; font-weight: 600; color: #fff;}
+        .modal-photos-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px; margin-bottom: 30px; }
+        .modal-photos-grid img { width: 100%; height: 250px; object-fit: cover; border-radius: 8px; border: 1px solid var(--glass-border);}
+
+        /* Responsive */
+        @media (max-width: 1024px) { .event-grid { grid-template-columns: repeat(2, 1fr); } section { padding: 50px 30px; } }
+        @media (max-width: 768px) {
+            nav { padding: 10px 20px; flex-direction: column; gap: 5px; }
+            .nav-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+            .nav-links a { margin: 0 5px; font-size: 12px; }
+            html { scroll-padding-top: 130px; }
+            #hero { padding-top: 90px; }
+            .hero-content h1 { font-size: 2.2rem; letter-spacing: 2px; }
+            section { padding: 40px 15px; }
+            .event-grid { grid-template-columns: 1fr; gap: 15px; }
+            .slider-container { height: 250px; }
+            .package-grid { grid-template-columns: 1fr; gap: 25px; }
+            .package-media { height: 300px; }
+            .modal-content { padding: 20px; }
+            .modal-title { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo">LINA</div>
+        <div class="nav-links">
+            <a href="#hero">Home</a>
+            <a href="#events">Events</a>
+            <a href="#packages">Packages</a>
+            <a href="#packages">Book Now</a>
+        </div>
+    </nav>
+
+    <header id="hero" style="background-color: #1a1a1a;">
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <h1>Lina Photography</h1>
+            <p style="margin-bottom: 30px; font-weight: 300; letter-spacing: 2px;">Capturing Timeless Moments</p>
+            <a href="#packages" class="btn">Book Your Shoot</a>
+            <div class="hero-socials" id="dynamic-social-links"></div>
+        </div>
+    </header>
+
+    <section id="events">
+        <h2 class="section-title">Event Gallery</h2>
+        <p class="section-subtitle">Event Photo Download</p>
+        <div class="event-grid" id="events-container">
+            </div>
+    </section>
+
+    <section id="packages">
+        <h2 class="section-title">Photography Packages</h2>
+        <div class="package-grid" id="packages-container">
+            </div>
+    </section>
+
+    <div class="modal-overlay" id="eventModal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeModal()">&times;</button>
+            <h2 class="modal-title" id="m-title">Event Title</h2>
+            <p class="modal-price" id="m-price">Price: ₹0</p>
+            
+            <div class="modal-photos-grid" id="m-photos">
+                </div>
+            
+            <a href="#" target="_blank" id="m-driveBtn" class="btn" style="width: 100%; display: none;">Download Full Album (Google Drive)</a>
+        </div>
+    </div>
+
+    <script>
+        // ORIGINAL Firebase Config
+        const firebaseConfig = {
+            apiKey: "AIzaSyBfmzEoMd__0MLGBEp-dWfzavQK3E8trFw",
+            authDomain: "ranajfood.firebaseapp.com",
+            databaseURL: "https://ranajfood-default-rtdb.firebaseio.com",
+            projectId: "ranajfood",
+            storageBucket: "ranajfood.firebasestorage.app",
+            messagingSenderId: "26530269661",
+            appId: "1:26530269661:web:8639a10368fd06d694ce34",
+            measurementId: "G-CNK9ZSPHE2"
+        };
+        
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+
+        let whatsappNumber = "916296418257"; 
+        let eventsDataStore = {}; 
+
+        // Load Settings
+        db.ref('settings').on('value', (snapshot) => {
+            const data = snapshot.val();
+            if(data) {
+                if(data.bannerUrl) document.getElementById('hero').style.backgroundImage = `url('${data.bannerUrl}')`;
+                if(data.whatsapp) whatsappNumber = data.whatsapp.replace(/\D/g, ''); 
+                if(data.socials) {
+                    const socialContainer = document.getElementById('dynamic-social-links');
+                    socialContainer.innerHTML = ''; 
+                    if(data.socials.facebook) socialContainer.innerHTML += `<a href="${data.socials.facebook}" target="_blank"><i class="fab fa-facebook-f"></i></a>`;
+                    if(data.socials.instagram) socialContainer.innerHTML += `<a href="${data.socials.instagram}" target="_blank"><i class="fab fa-instagram"></i></a>`;
+                    if(data.socials.youtube) socialContainer.innerHTML += `<a href="${data.socials.youtube}" target="_blank"><i class="fab fa-youtube"></i></a>`;
+                }
+            }
+        });
+
+        // Load Events (With Auto Scrolling Image Slider)
+        db.ref('events').on('value', (snapshot) => {
+            const container = document.getElementById('events-container');
+            container.innerHTML = '';
+            eventsDataStore = {}; 
+
+            snapshot.forEach((child) => {
+                const event = child.val();
+                eventsDataStore[child.key] = event; 
+                
+                let priceHtml = event.price ? `<p class="event-price">Price: ${event.price}</p>` : '';
+                
+                // Build Slider Images (Cover + Multi photos)
+                let sliderHtml = `<img src="${event.coverUrl}" class="slider-img" alt="Cover">`;
+                if (event.photos && event.photos.length > 0) {
+                    event.photos.forEach(url => {
+                        sliderHtml += `<img src="${url}" class="slider-img" alt="Gallery Photo">`;
+                    });
+                }
+
+                container.innerHTML += `
+                    <div class="event-card" onclick="openModal('${child.key}')">
+                        <div class="slider-container" id="slider-${child.key}">
+                            ${sliderHtml}
+                        </div>
+                        <h3 class="event-title">${event.title}</h3>
+                        ${priceHtml}
+                        <p style="font-size: 0.8rem; opacity: 0.7;">Click to View Details</p>
+                    </div>
+                `;
+            });
+        });
+
+        // Auto Scroll Logic for Sliders
+        setInterval(() => {
+            document.querySelectorAll('.slider-container').forEach(slider => {
+                // Scroll only if user isn't hovering (Desktop) or actively touching
+                if(!slider.matches(':hover')) {
+                    let maxScroll = slider.scrollWidth - slider.clientWidth;
+                    if(slider.scrollLeft >= maxScroll - 5) {
+                        slider.scrollTo({ left: 0, behavior: 'smooth' }); // Reset to first photo
+                    } else {
+                        slider.scrollBy({ left: slider.clientWidth, behavior: 'smooth' }); // Go to next photo
+                    }
+                }
+            });
+        }, 3000); // Changes image every 3 seconds
+
+        // Modal Functions
+        function openModal(id) {
+            const data = eventsDataStore[id];
+            document.getElementById('m-title').innerText = data.title;
+            document.getElementById('m-price').innerText = data.price ? `Shoot Price: ${data.price}` : '';
+            
+            const photoGrid = document.getElementById('m-photos');
+            photoGrid.innerHTML = '';
+            photoGrid.innerHTML += `<img src="${data.coverUrl}" alt="Cover">`;
+            
+            if(data.photos && data.photos.length > 0) {
+                data.photos.forEach(url => {
+                    photoGrid.innerHTML += `<img src="${url}" alt="Gallery Photo">`;
+                });
+            }
+
+            const driveBtn = document.getElementById('m-driveBtn');
+            if(data.driveLink) {
+                driveBtn.href = data.driveLink;
+                driveBtn.style.display = 'block';
+            } else {
+                driveBtn.style.display = 'none';
+            }
+
+            document.getElementById('eventModal').style.display = 'block';
+        }
+
+        function closeModal() {
+            document.getElementById('eventModal').style.display = 'none';
+        }
+
+        // Load Packages (Video Autoplay Fixed)
+        db.ref('packages').on('value', (snapshot) => {
+            const container = document.getElementById('packages-container');
+            container.innerHTML = '';
+            snapshot.forEach((child) => {
+                const pkg = child.val();
+                
+                // Video no longer auto-plays (autoplay, muted, loop removed)
+                let mediaContent = pkg.mediaType === 'video' 
+                    ? `<video class="package-media" src="${pkg.coverUrl}" controls preload="metadata" playsinline></video>` 
+                    : `<img src="${pkg.coverUrl}" class="package-media" alt="${pkg.name}">`;
+
+                container.innerHTML += `
+                    <div class="package-card">
+                        ${mediaContent}
+                        <div class="package-info">
+                            <h3 class="package-title">${pkg.name}</h3>
+                            <p class="package-price">${pkg.price}</p>
+                            <button class="btn btn-large" onclick="bookPackage('${pkg.name}')">Book Now</button>
+                        </div>
+                    </div>
+                `;
+            });
+        });
+
+        function bookPackage(packageName) {
+            const message = `Hello, I want to book ${packageName} from Lina Photography.`;
+            const waLink = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
+            window.open(waLink, '_blank');
+        }
+    </script>
+</body>
+</html>
+<script src="https://pl28926489.effectivegatecpm.com/c8/7d/3e/c87d3e6e6cc4663798e7e791b3b26760.js"></script>
+
+<script>
+  atOptions = {
+    'key' : '283ac84276b50cc8ef5d1b20786f3912',
+    'format' : 'iframe',
+    'height' : 60,
+    'width' : 468,
+    'params' : {}
+  };
+</script>
+<script src="https://www.highperformanceformat.com/283ac84276b50cc8ef5d1b20786f3912/invoke.js"></script>
